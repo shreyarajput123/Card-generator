@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Profile Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 40px; gap: 40px; }
+        
+        /* Layout */
+        .container { display: flex; max-width: 1000px; width: 100%; gap: 30px; }
+        .editor, .preview { flex: 1; background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+
+        /* Form Styles */
+        h2 { margin-top: 0; color: #1e293b; font-size: 1.2rem; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #475569; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; box-sizing: border-box; }
+        
+        /* Card Styles */
+        #profile-card {
+            width: 320px; margin: 0 auto; background: white; border-radius: 20px; 
+            overflow: hidden; text-align: center; border: 1px solid #eee; padding-bottom: 20px;
+        }
+        .card-header { height: 100px; background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        .avatar { width: 100px; height: 100px; border-radius: 50%; border: 4px solid white; margin-top: -50px; object-fit: cover; background: #ddd; }
+        .name { font-size: 1.4rem; margin: 10px 0 2px; color: #1e293b; }
+        .role { font-size: 0.9rem; color: var(--primary); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .bio { padding: 15px 25px; font-size: 0.9rem; color: #64748b; line-height: 1.5; }
+        .links { display: flex; justify-content: center; gap: 10px; }
+        .btn-download { width: 100%; margin-top: 20px; padding: 12px; background: #1e293b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-download:hover { background: #0f172a; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="editor">
+        <h2>Card Editor</h2>
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="inName" placeholder="e.g. Jane Doe" value="Jane Doe">
+        </div>
+        <div class="form-group">
+            <label>Role</label>
+            <input type="text" id="inRole" placeholder="e.g. UX Designer" value="UX Designer">
+        </div>
+        <div class="form-group">
+            <label>Image URL</label>
+            <input type="text" id="inImg" placeholder="Link to photo" value="https://i.pravatar.cc/150?img=32">
+        </div>
+        <div class="form-group">
+            <label>Bio</label>
+            <textarea id="inBio" rows="3">Building digital experiences that people love.</textarea>
+        </div>
+        <button class="btn-download" onclick="downloadCard()">Download as PNG</button>
+    </div>
+
+    <div class="preview">
+        <h2>Live Preview</h2>
+        <div id="profile-card">
+            <div class="card-header"></div>
+            <img src="https://i.pravatar.cc/150?img=32" alt="Profile" class="avatar" id="cardImg">
+            <div class="name" id="cardName">Jane Doe</div>
+            <div class="role" id="cardRole">UX Designer</div>
+            <p class="bio" id="cardBio">Building digital experiences that people love.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const inputs = ['Name', 'Role', 'Img', 'Bio'];
+    
+    // Live update logic
+    inputs.forEach(field => {
+        const inputEl = document.getElementById(`in${field}`);
+        const cardEl = document.getElementById(`card${field}`);
+        
+        inputEl.addEventListener('input', () => {
+            if (field === 'Img') {
+                cardEl.src = inputEl.value || 'https://via.placeholder.com/150';
+            } else {
+                cardEl.innerText = inputEl.value;
+            }
+        });
+    });
+
+    // 3. BONUS: Download as Image
+    async function downloadCard() {
+        const card = document.getElementById('profile-card');
+        const canvas = await html2canvas(card, { useCORS: true, backgroundColor: null });
+        const link = document.createElement('a');
+        link.download = `${document.getElementById('cardName').innerText}-profile.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+    }
+</script>
+
+</body>
+</html>
